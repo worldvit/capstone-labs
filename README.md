@@ -146,14 +146,20 @@ printf '저장소 : '; ls preflight.sh >/dev/null 2>&1 && echo OK || echo 없음
 
 ## 3. 매 실습 시작 절차
 
-**매번 실습을 시작할 때** 아래 세 가지를 확인합니다. 30초면 됩니다.
+**매번 실습을 시작할 때** 아래 네 가지를 확인합니다. 30초면 됩니다.
 
 ```bash
 # 1) 리전 확인 — 콘솔 우측 상단이 '서울' 인가
 # 2) CloudShell 열기
 # 3) 저장소 최신화
 cd ~/capstone-labs && git pull
+# 4) 허용 계정 지정 — 본인 계정번호 12자리로 바꿉니다
+export EXPECTED_ACCOUNT_IDS=본인계정번호
 ```
+
+> `verify-all.sh` 와 `teardown.sh` 는 허용 계정을 지정해야 실행됩니다.
+> 다른 계정에서 실수로 실행되는 것을 막는 장치입니다.
+> CloudShell을 다시 열면 4번을 다시 실행하십시오.
 
 > CloudShell은 오래 안 쓰면 세션이 끊깁니다.
 > `~` 디렉터리(1GB)는 보존되므로 저장소는 그대로 있습니다.
@@ -357,7 +363,7 @@ MINUTES=360 bash lab09-observability/analyze.sh   # 기간 넓히기 (기본 60�
 | RDS 다중 AZ | 약 $1.4 | Lab 8 |
 | Transit Gateway | 약 $2.4 | Lab 5 |
 | ALB | 약 $0.7 | Lab 10 |
-| WAF | **월 $8 (일할 안 됨)** | Lab 11 |
+| WAF | 약 $0.3 (월 약 $8, 시간 단위 과금) | Lab 11 |
 | EC2 (t3.micro) | 약 $0.3/대 | Lab 4, 8.5 |
 
 **켜두면 계속 나갑니다.** 수업이 끝나면 정리하십시오.
@@ -365,6 +371,9 @@ MINUTES=360 bash lab09-observability/analyze.sh   # 기간 넓히기 (기본 60�
 ### 랩별 정리
 
 ```bash
+cd ~/capstone-labs
+export EXPECTED_ACCOUNT_IDS=본인계정번호
+bash adopt.sh --write
 bash lab11-cloudfront-waf/teardown.sh
 ```
 
@@ -380,6 +389,8 @@ bash lab11-cloudfront-waf/teardown.sh
 
 ```bash
 cd ~/capstone-labs
+export EXPECTED_ACCOUNT_IDS=본인계정번호
+bash adopt.sh --write
 for L in lab13-backup lab12-serverless lab11-cloudfront-waf lab10-alb-asg \
          lab09-observability lab08b-3tier lab08-aurora lab07-efs \
          lab06-s3 lab05-endpoint-tgw lab04-ec2 lab03-network \
@@ -424,6 +435,8 @@ cd ~
 cd capstone-labs
 git pull
 chmod +x 00-common/*.sh *.sh lab*/*.sh
+export EXPECTED_ACCOUNT_IDS=본인계정번호
+bash adopt.sh --write       # 콘솔로 만든 리소스 등록
 bash verify-all.sh          # 어디까지 살아 있는지 확인
 ```
 
