@@ -16,15 +16,20 @@ guard() {
   arn="$(printf '%s' "$caller" | jq -r '.Arn')"
   export ACCOUNT_ID="$acct"
 
-  if [ -z "$EXPECTED_ACCOUNT_IDS" ]; then
-    err "허용 계정이 지정되지 않아 실행을 중단합니다."
-    err "  현재 계정 : $acct"
-    err "  본인 계정이 맞으면 실행하십시오:  export EXPECTED_ACCOUNT_IDS=$acct"
-    die "계정을 확인한 뒤 다시 실행하십시오." || return 1
+  # 계정번호를 적지 않은 채 실행하면 엉뚱한 계정에 리소스를 만들 수 있다.
+  # 비어 있으면 만들기 전에 멈춘다.
+  if [ -z "${EXPECTED_ACCOUNT_IDS:-}" ]; then
+    err "EXPECTED_ACCOUNT_IDS 가 비어 있습니다 — 실행을 중단합니다."
+    log "  본인 계정번호를 확인하십시오:"
+    log "    aws sts get-caller-identity --query Account --output text"
+    log "  본인 계정이 맞으면 실행하십시오:"
+    log "    export EXPECTED_ACCOUNT_IDS=$acct"
+    die "안전을 위해 중단합니다." || return 1
   fi
 
   local matched=0 want
-  IFS=',' read -ra want <<< "$EXPECTED_ACCOUNT_IDS"
+  # 쉼표와 공백을 모두 구분자로 받는다.
+  IFS=', ' read -ra want <<< "$EXPECTED_ACCOUNT_IDS"
   for w in "${want[@]}"; do
     [ "$acct" = "$(echo "$w" | tr -d ' ')" ] && matched=1 || true
   done
