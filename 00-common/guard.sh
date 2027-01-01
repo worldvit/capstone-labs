@@ -16,6 +16,13 @@ guard() {
   arn="$(printf '%s' "$caller" | jq -r '.Arn')"
   export ACCOUNT_ID="$acct"
 
+  if [ -z "$EXPECTED_ACCOUNT_IDS" ]; then
+    err "허용 계정이 지정되지 않아 실행을 중단합니다."
+    err "  현재 계정 : $acct"
+    err "  본인 계정이 맞으면 실행하십시오:  export EXPECTED_ACCOUNT_IDS=$acct"
+    die "계정을 확인한 뒤 다시 실행하십시오." || return 1
+  fi
+
   local matched=0 want
   IFS=',' read -ra want <<< "$EXPECTED_ACCOUNT_IDS"
   for w in "${want[@]}"; do
