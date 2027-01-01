@@ -23,7 +23,8 @@ export AWS_PAGER=""                              # 페이저 때문에 스크립
 
 # 이 계정에서만 실행을 허용한다. guard.sh가 대조한다.
 # 여러 계정에서 쓰려면 콤마로 나열: "676206941602,111122223333"
-export EXPECTED_ACCOUNT_IDS="${EXPECTED_ACCOUNT_IDS:-454015599543}"
+# 기본값은 비워 둔다. 지정하지 않으면 guard.sh가 현재 계정을 보여 주고 중단한다.
+export EXPECTED_ACCOUNT_IDS="${EXPECTED_ACCOUNT_IDS:-}"
 
 # ---------- 명명 접두사 ----------
 # 공유 계정에서 학생별로 격리할 때:  PREFIX=st01 bash build-all.sh 5
